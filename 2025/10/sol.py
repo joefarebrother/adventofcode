@@ -114,9 +114,11 @@ class Machine:
         best = math.inf
         b_sol = None
         prog = 0
+
+        msol = sol_mat(sol, deps)
         for comb in it.product(*[range(maxs[v]+1) for v in deps]):
             repl = dict(zip(deps,comb))
-            sub = [r.subs(repl) for r in sol.values()]
+            sub = [apply(row, repl) for row in msol]
             if all(s >= 0 and s == int(s) for s in sub):
                 best = min(best, sum(sub)+sum(comb))
                 b_sol = (repl, sub)
@@ -125,7 +127,18 @@ class Machine:
                 print(f"{prog}/{size}")
         print(b_sol)
         return best
-            
+
+def sol_mat(sol, deps):
+    res = []
+    for r in sol.values():
+        row = {d: r.coeff(d) for d in deps}
+        row[1] = r.subs({d:0 for d in deps})
+        res.append(row)
+    return res
+
+def apply(msolr, repl):
+    return sum(msolr[d]*repl[d] for d in repl) + msolr[1]
+
     
 ms = mapl(Machine, inp_readlines())
 

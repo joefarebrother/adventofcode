@@ -442,6 +442,8 @@ def run_examples(part):
 def classify_fail(sub_code, outfile, base):
     global exit_code
 
+    exit_code = os.waitstatus_to_exitcode(exit_code)
+
     if sub_code == 124: # timeout exit code
         ret_code = test_exit_codes.EXAMPLE_TIMEOUT 
     elif sub_code == 130 or sub_code == 137: #130 = py keyboardinturrupt; 137 = timeout sig 9

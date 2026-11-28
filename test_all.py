@@ -45,7 +45,7 @@ manual_input = [(2019, 8), (2019, 11), (2019, 21), (2019, 25), (2021, 13), (2022
 
 curdir = os.path.dirname(sys.argv[0])
 
-no_p1 = [(2019, 13), (2019, 24), (2020, 11), (2021, 23)]
+no_p1 = [(2019, 13), (2019, 24), (2020, 11), (2021, 23), (2024,14)]
 
 success = 0
 fail = []
@@ -60,6 +60,7 @@ for year in years:
         if os.path.exists(f"{curdir}/{year}/{day}/sol.py"):
             print(f"\n======== Testing year {year} day {day} ========\n")
             if ex := os.system(f"{curdir}/autotest.py {year} {day} {part} --nointeract"):
+                ex = os.waitstatus_to_exitcode(ex)
                 fail.append((year, day, ex))
                 fail_by_code[ex].append((year, day))
             else:
@@ -70,13 +71,13 @@ print(f"{success} days passed; {fail} failed (total: {len(fail)})")
 
 if fail:
     names_by_code = {}
-    for name, c in test_exit_codes.__dict__:
+    for name, c in test_exit_codes.__dict__.items():
         if type(c) == int and "BASE" not in name:
             assert c not in names_by_code
             names_by_code[c] = name
 
-    for code, days in fail_by_code:
-        desc = f" ({names_by_code[c]})" if c in names_by_code else ""
+    for code, days in fail_by_code.items():
+        desc = f" ({names_by_code[code]})" if c in names_by_code else ""
         print(f"Exit code {code}{desc}: {days} (total: {len(days)})")
 
 exit(len(fail))

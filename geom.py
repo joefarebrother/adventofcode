@@ -19,7 +19,7 @@ class IVec2:
     
     @classmethod
     @lru_cache(maxsize=1024)
-    def __new(cls, x, y, strict):
+    def __new(cls, x, y, strict) -> IVec2:
         if y is None:
             if type(x) in (int, float, complex):
                 x = complex(x)

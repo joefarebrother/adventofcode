@@ -13,9 +13,10 @@ import math
 from time import sleep
 from input_utils import numeric, print_input_stats
 from page_parts import PageParts
+import test_exit_codes
 
 usage = """
-Usage: ./autotest.py [year] [day] [part] [sol]
+Usage: ./autotest.py [year] [day] [part] [sol] [--nointeract]
 
 Python script for advent of code which downloads the problem description,
 attempts to extract sample input and corresponding output,
@@ -74,6 +75,8 @@ if __name__ != "__main__":
 if hasattr(sys, "set_int_max_str_digits"):
     sys.set_int_max_str_digits(0)
 
+
+interactive = True 
 for arg in sys.argv[1:]:
     if "help" in arg or "-h" in arg:
         print(usage)
@@ -134,9 +137,16 @@ def wait_for_unlock(day, year):
         print(f"Waiting {diff} seconds")
         sleep(diff)
 
+exit_code = test_exit_codes.UNK
 
 def parse_args():
     argv = sys.argv[1:]
+
+    interactive = True
+    if "--nointeract" in argv:
+        interactive = False 
+        argv.remove("--nointeract")
+
     year, day, part, sol = None, None, None, "sol"
 
     pot_sol = [s for s in argv if not numeric(s)]
@@ -189,10 +199,10 @@ def parse_args():
         print("That time is in the future")
         exit(1)
 
-    return year, day, part, sol
+    return year, day, part, sol, interactive
 
 
-year, day, part_arg, sol_arg = parse_args()
+year, day, part_arg, sol_arg, interactive = parse_args()
 
 
 curdir = os.path.dirname(sys.argv[0])
@@ -373,7 +383,7 @@ def add_example(inp, out, part, ex_logfile_path):
 
 
 def tee(cmd, file):
-    cmd = f"bash -c '{cmd} | tee {file}; exit ${{PIPESTATUS[0]}}'"
+    cmd = f"bash -c '{cmd} 2>&1 | tee {file}; exit ${{PIPESTATUS[0]}}'"
     return os.system(cmd)
 
 
@@ -429,6 +439,24 @@ def run_examples(part):
 
     return good, unk, True
 
+def classify_fail(sub_code, outfile, base):
+    global exit_code
+
+    if sub_code == 124: # timeout exit code
+        ret_code = test_exit_codes.EXAMPLE_TIMEOUT 
+    elif sub_code == 130 or sub_code == 137: #130 = py keyboardinturrupt; 137 = timeout sig 9
+        ret_code = test_exit_codes.EXAMPLE_INTURRUPED
+    else:
+        outstr = read_string(outfile)
+
+        if "KeyboardInterrupt" in outstr:
+            ret_code = test_exit_codes.EXAMPLE_INTURRUPED
+        elif "MemoryError" in outstr:
+            ret_code = test_exit_codes.EXAMPLE_OOM
+        else:
+            ret_code = test_exit_codes.EXAMPLE_ERROR 
+
+    exit_code = ret_code - test_exit_codes.EXAMPLE_BASE + base
 
 def run_example(inputfile, outputfile, idx, part, timeout):
     """
@@ -436,12 +464,14 @@ def run_example(inputfile, outputfile, idx, part, timeout):
     Returns (ans, succ) where ans is the answer given,
     and succ is True if the test passed, False if it didn't, and None if no expected output was found.
     """
+    global exit_code
     tmpfile = workdir+"tmp"
 
     print(f"==== Trying example {idx} ({timeout} second timeout)\n")
     p = tee(f"timeout --foreground {timeout} python3 -u {solution_file} {inputfile}", tmpfile)
     if p:
         print(f"=== Example {idx} did not terminate successfully")
+        classify_fail(p, tmpfile, test_exit_codes.EXAMPLE_BASE)
         return None, False
 
     ans = answer_in_out(read_string(tmpfile), part)
@@ -456,12 +486,14 @@ def run_example(inputfile, outputfile, idx, part, timeout):
 
     if ans != sample_out:
         print(f"=== Example {idx} failed: Expected {sample_out}, got {ans}")
+        exit_code = test_exit_codes.EXAMPLE_WRONG_OUT
         return ans, False
 
     return ans, True
 
 
 def run_real(part):
+    global exit_code
     tmpfile = workdir+"tmpreal"
 
     print("==== trying real input (no timeout)")
@@ -469,6 +501,7 @@ def run_real(part):
     print("==== end of program output")
     if p:
         print("Did not terminate successfully on real input")
+        classify_fail(p, tmpfile, test_exit_codes.REAL_BASE)
         return False, None
     real_output = read_string(tmpfile)
     answer = answer_in_out(real_output, part)
@@ -482,8 +515,8 @@ def run_real(part):
     return answer, None
 
 
-def answer_in_out(out: list[str], part):
-    out = out.splitlines()
+def answer_in_out(outs: str, part):
+    out = outs.splitlines()
     nout = []
     for o in out:
         if o.lower().startswith("part"):
@@ -543,17 +576,19 @@ def submit(part, answer):
 
 
 def wait_for_changes(file):
+    if not interactive:
+        return 
     plat = platform.system()
     if plat == "Linux":
         if os.system(f"inotifywait -q -e modify {file}"):
             print("\ninotifywait interrupted (or errored)")
-            exit(1)
+            exit(test_exit_codes.NOTIFY_INTURRUPTED)
     elif plat == "Darwin":  # mac
         tmpfile = workdir + "fswatchtmp"
         errcode = os.system(f"fswatch -1 {file} > {tmpfile}")
         if errcode or not read_string(tmpfile):
             print("\nfswatch interrupted (or errored)")
-            exit(1)
+            exit(test_exit_codes.NOTIFY_INTURRUPTED)
     else:
         print(f"Why are you using {plat}?")
         exit(1)
@@ -636,9 +671,17 @@ def do_part(part=None):
     find_examples(part, page)
 
     ns = 0
-    if should_wait:
+    if interactive and should_wait:
         wait_for_changes(solution_file)
+
+    looped = False
     while True:
+        if looped and not interactive:
+            print("non-interactive fail condition")
+            exit(exit_code) 
+
+        looped = True 
+
         while ns == (ns := os.stat(solution_file).st_mtime_ns):
             wait_for_changes(solution_file)
         ns = os.stat(solution_file).st_mtime_ns
@@ -674,10 +717,10 @@ def do_part(part=None):
             correct_answer = correct_answers[int(part)-1]
             if answer == correct_answer:
                 print("Correct answer." + (" But, part 1 was wrong." if p1wrong else ""))
-                exit(int(p1wrong))
+                exit(int(p1wrong) * test_exit_codes.REAL_WRONG_OLDPART_OUT)
             else:
                 print(f"Incorrect answer. Expecting {correct_answer}")
-                exit(1)
+                exit(test_exit_codes.REAL_WRONG_OUT)
 
         if part == "2" and answer in old_wrong.answers:
             print(f"\x07{answer} was previously incorrectly submitted for part 1. Did you accidentally solve part 2 first?")

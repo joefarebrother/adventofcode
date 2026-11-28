@@ -2,6 +2,8 @@
 
 import sys
 import os
+from collections import defaultdict 
+import test_exit_codes
 
 
 def print_usage():
@@ -15,7 +17,7 @@ if "--help" in sys.argv or "-h" in sys.argv:
     print_usage()
     exit(0)
 
-years = list(range(2015, 2023))
+years = list(range(2015, 2026))
 argv = sys.argv[1:]
 part = ""
 
@@ -32,7 +34,7 @@ try:
         if x in [1, 2]:
             part = x
         elif x >= 2015:
-            year = x
+            years = [x]
         else:
             assert False
 except (ValueError, AssertionError):
@@ -47,19 +49,34 @@ no_p1 = [(2019, 13), (2019, 24), (2020, 11), (2021, 23)]
 
 success = 0
 fail = []
+fail_by_code = defaultdict(list)
+
 for year in years:
     for day in range(1, 26):
         if (year, day) in manual_input:
             continue
-        if part == 1 and ((year, day) in no_p1 or day == 25):
+        if part == 1 and ((year, day) in no_p1 or day == 25 or (year >= 2025 and day == 12)):
             continue
         if os.path.exists(f"{curdir}/{year}/{day}/sol.py"):
             print(f"\n======== Testing year {year} day {day} ========\n")
-            if os.system(f"{curdir}/autotest.py {year} {day} {part}"):
-                fail.append((year, day))
+            if ex := os.system(f"{curdir}/autotest.py {year} {day} {part} --nointeract"):
+                fail.append((year, day, ex))
+                fail_by_code[ex].append((year, day))
             else:
                 success += 1
 
 print("\n\n==========================================\n\n")
-print(f"{success} days passed; {fail} failed")
+print(f"{success} days passed; {fail} failed (total: {len(fail)})")
+
+if fail:
+    names_by_code = {}
+    for name, c in test_exit_codes.__dict__:
+        if type(c) == int and "BASE" not in name:
+            assert c not in names_by_code
+            names_by_code[c] = name
+
+    for code, days in fail_by_code:
+        desc = f" ({names_by_code[c]})" if c in names_by_code else ""
+        print(f"Exit code {code}{desc}: {days} (total: {len(days)})")
+
 exit(len(fail))

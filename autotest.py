@@ -692,7 +692,7 @@ def do_part(part=None):
             content, passed, failed = submit(part=part, answer=answer)
             if passed:
                 should_wait = True
-                if day == 25 and part == "1":
+                if (day == 25 or (year >= 2025 and day == 12)) and part == "1":
                     submit(part="2", answer="0")
                     exit(0)
                 break

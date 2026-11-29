@@ -19,7 +19,7 @@ class IVec2:
     
     @classmethod
     @lru_cache(maxsize=1024)
-    def __new(cls, x, y, strict) -> IVec2:
+    def __new(cls, x, y, strict):
         if y is None:
             if type(x) in (int, float, complex):
                 x = complex(x)
@@ -634,7 +634,7 @@ class IntervalSet:
 
     def len(self):
         """Returns the length of this set"""
-        return sum(hi-lo+1 for hi, lo in self._parts)
+        return sum(hi-lo+1 for lo, hi in self._parts)
 
     __len__ = len
 

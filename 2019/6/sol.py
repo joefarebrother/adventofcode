@@ -15,7 +15,7 @@ topsorted = graph.topsort("COM")
 
 counts = {}
 for v in topsorted[::-1]:
-    counts[v] = sum([counts[w]+1 for w in graph[v]])
+    counts[v] = sum([counts[w]+1 for w in graph.adj(v)])
 
 
 def path(start, end):

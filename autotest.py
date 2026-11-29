@@ -697,7 +697,7 @@ def do_part(part=None):
         good_answers, unknown_answers, all_passed = run_examples(part)
         example_answers = good_answers + unknown_answers
 
-        if not all_passed:
+        if not all_passed and interactive:
             continue
 
         if not good_answers:
@@ -720,8 +720,13 @@ def do_part(part=None):
             print("\nNot submitting, as already completed.")
             correct_answer = correct_answers[int(part)-1]
             if answer == correct_answer:
-                print("Correct answer." + (" But, part 1 was wrong." if p1wrong else ""))
-                exit(int(p1wrong) * test_exit_codes.REAL_WRONG_OLDPART_OUT)
+                print("Correct answer." + (" But, examples failed" if not all_passed else " But, part 1 was wrong." if p1wrong else ""))
+                if not all_passed:
+                    exit(exit_code)
+                elif p1wrong:
+                    exit(test_exit_codes.REAL_WRONG_OLDPART_OUT)
+                else:
+                    exit(0)
             else:
                 print(f"Incorrect answer. Expecting {correct_answer}")
                 exit(test_exit_codes.REAL_WRONG_OUT)

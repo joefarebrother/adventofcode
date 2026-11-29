@@ -442,7 +442,7 @@ def run_examples(part):
 def classify_fail(sub_code, outfile, base):
     global exit_code
 
-    exit_code = os.waitstatus_to_exitcode(exit_code)
+    sub_code = os.waitstatus_to_exitcode(sub_code)
 
     if sub_code == 124: # timeout exit code
         ret_code = test_exit_codes.EXAMPLE_TIMEOUT 
@@ -661,10 +661,12 @@ def do_part(part=None):
     global should_wait
     page, correct_answers = get_page(part)
 
+    is_last_day = day == 25 or (year >= 2025 and day == 12)
+
     if not part:
-        part = str(min(completed+1, 2 if day < 25 else 1))
+        part = str(min(completed+1, 2 if not is_last_day else 1))
     no_submit = False
-    if int(part) <= completed:
+    if int(part) <= completed or not interactive:
         no_submit = True
 
     wrong = Wrong(part)

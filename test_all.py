@@ -41,11 +41,11 @@ except (ValueError, AssertionError):
     print_usage()
     exit(1)
 
-manual_input = [(2019, 8), (2019, 11), (2019, 21), (2019, 25), (2021, 13), (2022, 10)]
+manual_input = [(2018,23), (2019, 8), (2019, 11), (2019, 21), (2019, 25), (2021, 13), (2022, 10),(2024,14)]
 
 curdir = os.path.dirname(sys.argv[0])
 
-no_p1 = [(2019, 13), (2019, 24), (2020, 11), (2021, 23), (2024,14)]
+no_p1 = [(2019, 13), (2019, 24), (2020, 11), (2021, 23)]
 
 success = 0
 fail = []
@@ -76,8 +76,8 @@ if fail:
             assert c not in names_by_code
             names_by_code[c] = name
 
-    for code, days in fail_by_code.items():
-        desc = f" ({names_by_code[code]})" if c in names_by_code else ""
+    for code, days in sorted(fail_by_code.items()):
+        desc = f" ({names_by_code[code]})" if code in names_by_code else ""
         print(f"Exit code {code}{desc}: {days} (total: {len(days)})")
 
 exit(len(fail))

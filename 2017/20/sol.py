@@ -43,5 +43,5 @@ for _ in range(10000):
 
 dists = [p.p.dist() for p in inp] 
 
-print("Part 1:", min(range(len(dists)), key=lambda i: dists[i]))
+#print("Part 1:", min(range(len(dists)), key=lambda i: dists[i])) # p1 has no collisions
 print("Part 2:", len(inp))

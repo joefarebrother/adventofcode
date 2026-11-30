@@ -313,7 +313,7 @@ def find_examples(part, page: PageParts):
         p2ex = list(page.for_part(2).possible_examples())
         # TODO: when should these be considered new examples?
         if set(p2ex)-set(p1ex):
-            considered = "Potential part 2 examples" in read_string(ex_logfile_path)
+            considered = os.path.exists(ex_logfile_path) and "Potential part 2 examples" in read_string(ex_logfile_path)
             if not considered:
                 with open(ex_logfile_path, "a") as ex_logfile:
                     print("=== Potential part 2 examples ===", file=ex_logfile)

@@ -151,3 +151,6 @@ class PageParts:
                         inp, out = list(codes)[0], o.last()
                         if len(inp) >= 5:
                             yield inp, out
+
+    def __repr__(self):
+        return f"<{list(self)}>"

@@ -1,0 +1,11 @@
+day 1:
+- being rusty with python tricks 
+- [:-3] rather than [-3:] to get last 3
+- bad sleep
+
+day 2:
+- example finder missed inlines for p1 
+- missing beginning "r" to start counting from (ws)
+- not knowing whether Counter iterator includes zeroes and spending time trying to find its iter impl
+- example finder for inline examples has been fundementally broken for a long time and its surprising its worked so far (not many pre blocks before inline examples probably)
+- bad sleep

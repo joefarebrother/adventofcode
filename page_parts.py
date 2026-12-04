@@ -39,6 +39,14 @@ class PageParts:
         return PageParts(self.page, self.parts | other.parts)
 
     def __contains__(self, other):
+        # TODO: Redesign this class to make sense 
+        # Tracking offsets to make this contains check is incompatible with arbitrary `map`s 
+        # probably remove `map` and limit scope to the common case of removing a subscring 
+        #   - replacing range with intervalset is overkill and 
+        #     not needed for the usecase of `possible_inline_examples` check
+        #   - instead replaces can split a tracked part into multiple?
+        # html_entities is a special case. disalow range comparison after that? or track original ranges with a flag for this mapping? or just output as string iter?
+
         if not isinstance(other, PageParts):
             return NotImplemented
 

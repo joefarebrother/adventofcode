@@ -9,3 +9,14 @@ day 2:
 - not knowing whether Counter iterator includes zeroes and spending time trying to find its iter impl
 - example finder for inline examples has been fundementally broken for a long time and its surprising its worked so far (not many pre blocks before inline examples probably)
 - bad sleep
+
+day 3:
+- spending time on something unneasarily complicated (that wouldnt have worked for p2 anyway)
+- dirs.R instead of dirs.tR 
+- bad sleep
+
+day 4:
+- missing a part of the problem statement (that you dont need an exact multiple of length)
+- + allowing scanning match with ?s to change what ? means per pass 
+- - both mistakes produce corrct answer on example (ws)
+- missing that the example changed 

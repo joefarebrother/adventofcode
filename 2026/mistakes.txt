@@ -20,3 +20,7 @@ day 4:
 - + allowing scanning match with ?s to change what ? means per pass 
 - - both mistakes produce corrct answer on example (ws)
 - missing that the example changed 
+
+day 5:
+- it.permutations instead of it.product 
+- bad sleep 

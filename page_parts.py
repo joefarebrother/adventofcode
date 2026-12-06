@@ -81,7 +81,7 @@ class PageParts:
         return len(self.parts)
 
     def map(self, f):
-        parts = {(f(p), i, j) for (p, i, j) in self.parts}
+        parts = {(f(p), i, j) for (p, i, j) in self.parts} # TODO: this doesn't make sense with offsets. redesign class to not need this method.
         return PageParts(self.page, parts)
 
     def filter(self, f):

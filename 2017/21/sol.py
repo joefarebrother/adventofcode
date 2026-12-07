@@ -8,51 +8,6 @@ start = Grid(""".#.
 start.draw()
 print(dict(start.items()))
 
-@dataclass
-class D8:
-    # <xa | x2 = a4 = e, xa = a-1x>
-    rot: complex
-    flip: bool
-
-    def __mul__(self, other):
-        if isinstance(other, D8): 
-            return D8(self.rot * (1/other.rot if self.flip else other.rot), self.flip ^ other.flip)
-        return NotImplemented
-
-    def __rmul__(self, other):
-        if isinstance(other, complex) or isinstance(other, IVec2):
-            c = other*self.rot
-            return c.conjugate() if self.flip else c
-        return NotImplemented
-
-    def inv(self):
-        if self.flip:
-            return self
-        else:
-            return D8(1/self.rot, False)
-
-    def __str__(self):
-        i = [1j**i for i in range(4)].index(self.rot)
-        if not i:
-            return "f" if self.flip else "e"
-        else:
-            rs = "r" if i == 1 else f"r{i}"
-            return f"{rs} * f" if self.flip else rs
-
-
-r = D8(1j, False)
-f = D8(1, True)
-e = D8(1, False)
-assert (r*r*r*r == e)
-assert (f*f == e)
-assert (f*r*f == r.inv())
-d8 = [D8(rot, flip)
-      for (rot, flip) in it.product(neighbours(0), [False, True])]
-r2 = r*r
-r3 = r.inv()
-
-
-
 def step(g: Grid):
     if g.height % 2 == 0:
         # print("=== EVEN ===")

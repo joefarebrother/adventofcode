@@ -1,10 +1,12 @@
 # pylint: disable=unsubscriptable-object # pylint bug in python 3.9
+from dataclasses import dataclass
 from typing import Optional, Iterable
 import cmath
 import math
 import itertools
 from misc_utils import irange, bounds, DotDict, modify_idx
 from functools import lru_cache
+import itertools as it
 
 
 class IVec2:
@@ -1053,3 +1055,40 @@ HexDirs.downright = HexDirs.DR = HexDirs.southeast = HexDirs.SW = IVec2(+1+1j)
 HexDirs.flipy = _flipy(HexDirs)
 
 HexDirs.flipy()
+
+@dataclass
+class D8:
+    """D8 group - represents 90deg rotations and reflections of 2d space"""
+
+    # <xa | x2 = a4 = e, xa = a-1x>
+    rot: complex
+    flip: bool
+
+    def __mul__(self, other):
+        if isinstance(other, D8): 
+            return D8(self.rot * (1/other.rot if self.flip else other.rot), self.flip ^ other.flip)
+        return NotImplemented
+
+    def __rmul__(self, other):
+        if isinstance(other, complex) or isinstance(other, IVec2):
+            c = other*self.rot
+            return c.conjugate() if self.flip else c
+        return NotImplemented
+
+    def inv(self):
+        if self.flip:
+            return self
+        else:
+            return D8(1/self.rot, False)
+
+    def __str__(self):
+        i = [1j**i for i in range(4)].index(self.rot)
+        if not i:
+            return "f" if self.flip else "e"
+        else:
+            rs = "r" if i == 1 else f"r{i}"
+            return f"{rs} * f" if self.flip else rs
+
+D8.r_f_e = D8(1j, False), D8(1, True), D8(1, False)
+d8 = [D8(rot, flip)
+      for (rot, flip) in it.product(neighbours(0), [False, True])]

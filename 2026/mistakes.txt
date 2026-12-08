@@ -24,3 +24,6 @@ day 4:
 day 5:
 - it.permutations instead of it.product 
 - bad sleep 
+
+day 7:
+- silently overwriting duplicate entries by imedietely converting instructions to dict (assuming unique instrs) (cost 10 hours + false leads thinking the problem was about something else)

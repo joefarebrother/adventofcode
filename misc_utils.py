@@ -346,6 +346,7 @@ class DisjointSets:
         self.dom = dom 
         self.par = {p:p for p in dom}
         self.sets = {p:{p} for p in dom}
+        self.num_uniq = len(dom)
 
     def find_rep(self, p):
         if self.par[p] == p:
@@ -357,6 +358,8 @@ class DisjointSets:
     def union(self, p1, p2):
         p1r = self.find_rep(p1)
         p2r = self.find_rep(p2)
+        if p1r != p2r:
+            self.num_uniq -= 1
         self.par[p2r] = p1r 
         self.sets[p1r] |= self.sets[p2r]
 

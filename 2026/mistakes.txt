@@ -27,3 +27,7 @@ day 5:
 
 day 7:
 - silently overwriting duplicate entries by imedietely converting instructions to dict (assuming unique instrs) (cost 10 hours + false leads thinking the problem was about something else)
+
+day 9:
+- including #s in unionfind causing check for only being one loop to not work
+- calling determine (p1 thingy) instead of determine_with_loops for p2 

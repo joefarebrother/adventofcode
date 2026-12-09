@@ -27,6 +27,8 @@ day 5:
 
 day 7:
 - silently overwriting duplicate entries by imedietely converting instructions to dict (assuming unique instrs) (cost 10 hours + false leads thinking the problem was about something else)
+- passing a dict to sympy.linsolve instead of a dict (maybe it was just looking at the keys as strings? no idea what it was doing with them..)
+- - seemingly handling complex numbers through sympy is noticably slower than 2 separate systems with real numbers?
 
 day 9:
 - including #s in unionfind causing check for only being one loop to not work

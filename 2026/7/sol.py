@@ -43,26 +43,39 @@ print("Part 1:", f"{ans.x},{ans.y}")
 
 vars = {x: sympy.Symbol(x) for x in referenced}
 
-eqs = []
+xeqs = []
+yeqs = []
 for x,(ty,a1,a2) in instrs_pairs:
     try:
+        #raise KeyError
         val = get_pos(x)
-        expr = complex(val)
+        expr = val.x, val.y
     except KeyError:
         if ty == "at":
-            expr = complex(a1)
+            expr = a1.x, a1.y
         elif ty == "offset":
-            expr = complex(a1) + vars[a2]
+            expr = a1.x + vars[a2], a1.y + vars[a2]
         elif ty == "between":
-            expr = (vars[a1]+vars[a2])/2 
+            expr = (vars[a1]+vars[a2])/2, (vars[a1]+vars[a2])/2 
         else:
             assert False
 
-    eqs.append(sympy.Eq(vars[x], expr))
+    xeqs.append(sympy.Eq(vars[x], expr[0]))
+    yeqs.append(sympy.Eq(vars[x], expr[1]))
 
-sol = sympy.solve(eqs)
-sol_x = sol[vars["X"]].as_real_imag()
-print("Part 2:", f"{int(sol_x[0])},{int(sol_x[1])}")
+from sympy.solvers.solveset import linsolve
+
+print(len(vars), len(xeqs))
+
+lvars = list(vars.values())
+xsol = linsolve(xeqs, list(vars.values()))
+ysol = linsolve(yeqs, list(vars.values()))
+# print(xsol, ysol)
+for var, x, y in zip(lvars, list(xsol)[0], list(ysol)[0]):
+    if var == vars["X"]:
+        break
+
+print("Part 2:", f"{x},{y}")
 
 import graphviz
 

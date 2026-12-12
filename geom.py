@@ -1035,6 +1035,13 @@ class _Dirs:
     @property
     def tR(self):
         return self.t.R
+
+    def __iter__(self):
+        yield self.U
+        yield self.R
+        yield self.D
+        yield self.L
+
     
 
 Dirs = _Dirs()       

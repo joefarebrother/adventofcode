@@ -544,7 +544,7 @@ class IntervalSet:
         return res
     
     def __or__(self, other):
-        # TODO: this appears to be quadratic, whereas and appears linear so demorgans would be better..
+        # TODO: this appears to be quadratic, whereas and appears linear so demorgans would be better.. # foreshadowing is a literary device
         if isinstance(other, IntervalSet):
             ops = other._parts
         elif isinstance(other, Interval):
@@ -554,11 +554,13 @@ class IntervalSet:
         else:
             return NotImplemented
 
-        ps = self._parts
-        for p in ops:
-            ps = IntervalSet._add_interval(ps, p)
+        # ps = self._parts 
+        # for p in ops:
+        #     ps = IntervalSet._add_interval(ps, p) # oops this was O(n^2)
 
-        return IntervalSet._new(ps)
+        # return IntervalSet._new(ps)
+
+        return (self.complement() & other.complement()).complement()
 
     __ror__ = __or__
 
@@ -628,6 +630,9 @@ class IntervalSet:
     def shift(self, amt):
         """Returns this interval shifted by `amt`"""
         return IntervalSet._new([(l+amt, h+amt) for l, h in self._parts])
+
+    def negate(self):
+        return IntervalSet._new([-hi, -lo] for lo, hi in self._parts[::-1])
 
     @property
     def intervals(self):

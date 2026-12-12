@@ -33,3 +33,6 @@ day 7:
 day 9:
 - including #s in unionfind causing check for only being one loop to not work
 - calling determine (p1 thingy) instead of determine_with_loops for p2 
+
+day 11:
+- writing a quadratic time intervalset union implementation 2 years ago 

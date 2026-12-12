@@ -28,7 +28,7 @@ class AbGraph():
 
     def key(self, node):
         """
-        Should return a key used to identify the node. Two nodes are considered equal to search functions if they
+        Should return a key used to identify the node. Two nodes are considered equal to search functions if they have equal keys.
         Can be used to propagate additional information in the node.
         """
         return node
@@ -206,7 +206,7 @@ class AbGraph():
 
     def DAG_search(self, start, end):
         """
-        If the graph is acyclic, finds the shortest path from start to end.
+        If the graph is acyclic, finds the shortest path from start to end. Essentially DFS but with distance info.
 
         Returns:
         - (endpoint, d) if end was found at dist d from the start
